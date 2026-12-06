@@ -1,6 +1,6 @@
 // Service worker AXESEN : mise en cache pour le mode faible donnée.
-const CACHE = 'axesen-v8';
-const CORE = ['./', './index.html', './styles.css', './app.js','./agent.html','./agent.css','./agent.js','./agent-manifest.json','./agent-192.png','./agent-512.png', './manifest.json',
+const CACHE = 'axesen-v9';
+const CORE = ['./', './index.html', './styles.css', './app.js','./agent.html','./agent.css','./agent.js','./agent-manifest.json','./recruteur.html','./recruteur.css','./recruteur.js','./recruteur-manifest.json','./pro-192.png','./pro-512.png','./agent-192.png','./agent-512.png', './manifest.json',
   './icon-192.png', './icon-512.png', './logo.png', './logo-light.png', './bg-portrait.jpg', './bg-cone.jpg', './bg-sprint.jpg', './thumb-pitch.jpg','./pay-wave.png','./pay-om.png'];
 
 self.addEventListener('install', e => {
@@ -19,7 +19,7 @@ self.addEventListener('fetch', e => {
   // Pages : réseau d'abord, pour que chaque appli ouvre bien sa propre page.
   if (e.request.mode === 'navigate') {
     e.respondWith(fetch(e.request).then(res => { const c = res.clone(); caches.open(CACHE).then(k => k.put(e.request, c)); return res; })
-      .catch(() => caches.match(e.request, { ignoreSearch: true }).then(h => h || caches.match(e.request.url.includes('agent') ? './agent.html' : './index.html'))));
+      .catch(() => caches.match(e.request, { ignoreSearch: true }).then(h => h || caches.match(e.request.url.includes('agent') ? './agent.html' : e.request.url.includes('recruteur') ? './recruteur.html' : './index.html'))));
     return;
   }
   e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
