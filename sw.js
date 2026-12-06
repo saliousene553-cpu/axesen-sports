@@ -1,5 +1,5 @@
 // Service worker AXESEN : mise en cache pour le mode faible donnée.
-const CACHE = 'axesen-v3';
+const CACHE = 'axesen-v4';
 const CORE = ['./', './index.html', './styles.css', './app.js', './manifest.json',
   './icon-192.png', './icon-512.png', './logo.png', './logo-light.png', './bg-portrait.jpg', './bg-cone.jpg', './bg-sprint.jpg', './thumb-pitch.jpg'];
 

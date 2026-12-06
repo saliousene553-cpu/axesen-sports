@@ -12,12 +12,14 @@ const base = () => ({
   videos: [],
   identity: { doc: false, selfie: false, sent: false },
   evaluation: null,
+  premium: 'none',          // none | pending | paid
+  rdv: 'none',              // none | draft | paid
   settings: { sun: false }
 });
 let S = load();
 function load(){ try { return Object.assign(base(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch(e){ return base(); } }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify({...S, videos: S.videos.map(v => ({dur: v.dur}))})); } catch(e){} }
-let D = { channel: 'whatsapp', phone: '', otp: '', pin: '', login: '', reset: '' }; // saisie en cours
+let D = { channel: 'whatsapp', phone: '', otp: '', pin: '', login: '', reset: '', pay: 'wave', sheet: null }; // saisie en cours
 
 // ---------- Utilitaires ----------
 const $ = s => document.querySelector(s);
@@ -54,6 +56,12 @@ const I = {
   camera:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
   badgeid:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3"/><circle cx="9" cy="13" r="2"/><path d="M6.5 17.5c.5-1 1.4-1.5 2.5-1.5s2 .5 2.5 1.5M14 12h4M14 15h3"/></svg>',
   person:'<svg width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>',
+  alert:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5h.01"/></svg>',
+  heart:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
+  share:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg>',
+  plus:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  image:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 9"/></svg>',
+  video:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></svg>',
   body:'<svg width="40" height="58" viewBox="0 0 40 58" fill="currentColor"><circle cx="20" cy="7" r="7"/><path d="M8 18c0-2.5 2-4 4-4h16c2 0 4 1.5 4 4l-3 17h-3l-2 21h-5l-1-15-1 15h-5l-2-21h-3z"/></svg>'
 };
 
@@ -188,7 +196,7 @@ const V = {
     <div class="card" style="margin-top:26px"><h3>Prochaine étape : la certification</h3><p class="txt">Ton niveau sera attribué après ta certification sur le terrain. Il ne garantit pas ton talent : il le rend visible.</p></div>
     <div class="spacer" style="min-height:28px"></div>
     <button class="ghost" data-go="#/vitrine">Voir la vitrine des talents</button>
-    <button class="cta" style="margin-top:12px" data-go="#/identite">Comment me faire certifier ?</button>
+    <button class="cta" style="margin-top:12px" data-sheet="palier">Comment me faire certifier ?</button>
   `),
 
   // J-05 Reconnexion par PIN
@@ -225,7 +233,7 @@ const V = {
     if (!S.player) return redirect('#/');
     const p = S.player, ev = S.evaluation, lv = S.parent.level;
     const done = (S.videos.length ? 1 : 0) + (ev ? 1 : 0);
-    const consent = minor() ? `<button class="consent ${lv>=2?'ok':''}" data-toast="Espace parent : prochain lot.">${I.shield}<span>${lv ? `Accord parental : ${['','déclaré','vérifié','renforcé'][lv]} • ${lv} sur 3` : 'Accord parental requis : profil caché'}</span>${I.chev}</button>` : '';
+    const consent = minor() ? `<button class="consent ${lv>=2?'ok':''}" data-go="#/accord">${I.shield}<span>${lv ? `Accord parental : ${['','déclaré','vérifié','renforcé'][lv]} • ${lv} sur 3` : 'Accord parental requis : profil caché'}</span>${I.chev}</button>` : '';
     const poste = (p.poste || '').startsWith('Attaquant') ? 'AG' : (p.poste || '').slice(0,2).toUpperCase();
     return shell(`
       <div class="bar" style="align-items:flex-start"><div>${logo()}<p class="id">${esc(p.id)}</p></div>${wolof()}</div>
@@ -236,7 +244,7 @@ const V = {
             <div class="ring">${ring(84, ev ? ev.moyenne/5 : .7, '')}</div>
             <div class="pmeta">
               <span class="lv">${ev ? 'NIVEAU ' + ev.moyenne.toFixed(1) : 'NIVEAU NON ÉVALUÉ'}</span>
-              <span class="free">${ev ? 'PASSEPORT CERTIFIÉ' : 'PASSEPORT GRATUIT'}</span>
+              <span class="free">${ev ? 'PASSEPORT CERTIFIÉ' : S.premium==='paid' ? 'PASSEPORT VÉRIFIÉ' : 'PASSEPORT GRATUIT'}</span>
               <span class="agepill">${esc(poste)} • ${age(p.naissance) ?? '?'} ANS</span>
             </div>
             <div class="silhouette">${I.body}</div>
@@ -248,9 +256,9 @@ const V = {
       <div class="sec-head"><h2>Mes vidéos (${S.videos.length})</h2><span>Plan large • Sans visage</span></div>
       <div class="vids">
         ${S.videos.map(v => `<div class="vid">${v.url ? `<video src="${v.url}" muted playsinline preload="metadata"></video>` : `<img src="thumb-pitch.jpg" alt="">`}<span>${esc(v.dur)}</span></div>`).join('')}
-        ${S.videos.length < 3 ? `<label class="vid add">${I.plusc}<span style="background:none;color:inherit;font-size:16px">Ajouter</span><input type="file" accept="video/*" capture="environment" hidden id="addVideo"></label>` : ''}
+        ${S.videos.length < 3 ? `<button class="vid add" data-sheet="video">${I.plusc}<span style="background:none;color:inherit;font-size:16px">Ajouter</span></button>` : ''}
       </div>
-      <button class="cta" style="margin-top:12px" data-go="#/identite">Choisir un palier</button>
+      <button class="cta" style="margin-top:12px" data-sheet="palier">Choisir un palier</button>
       ${tabbar('passeport')}
     `);
   },
@@ -276,10 +284,117 @@ const V = {
     <button class="cta" id="next">${id.sent ? 'Envoyé : vérification sous 48 h' : 'Envoyer pour vérification'}</button>
   `);},
 
-  // Écrans du prochain lot (provisoires)
-  'vitrine': () => soon('Vitrine des talents', 'vitrine'),
-  'certif': () => soon('Certification', 'certif'),
-  'messages': () => soon('Messages', 'messages'),
+
+  // J-15 Tutoriel de captation
+  'tutoriel': () => `<section class="tuto enter"><img src="bg-sprint.jpg" alt=""><div class="frame"></div>
+    <div class="top"><span class="pill" style="min-height:40px">● 00:15</span><span class="pill" style="min-height:40px;color:var(--volt)">SANS VISAGE</span></div>
+    <div class="bottom"><h1 class="title">Captation 30 à 60 s</h1><p style="font-size:15px;line-height:1.5;color:#E6EAF0">Filme de dos ou de loin. Aucun visage. Appuis et ballon visibles.</p>
+      <label class="rec" aria-label="Enregistrer"><input type="file" accept="video/*" capture="environment" hidden id="addVideo"></label>
+      <p class="center" style="font-weight:700">Enregistrer • 30–60 s</p>
+      <button class="textlink" style="padding-top:4px;color:#fff" data-go="#/passeport">Annuler</button></div></section>`,
+
+  // J-09c Suivi de la vérification
+  'suivi': () => { const ok = S.premium !== 'none'; return shell(`
+    <div class="bar">${backBtn('#/passeport')}${wolof()}</div>
+    <div style="height:7vh"></div>
+    <p class="eyebrow">Étape 2 sur 3 • Vérification</p>
+    <h1 class="title" style="margin-top:6px">Suivi de ton dossier</h1>
+    <div class="card" style="margin-top:14px;padding:12px 16px 14px">${trajectory(S.videos.length?2:1, S.videos.length?2:1)}</div>
+    <div style="display:flex;flex-direction:column;gap:12px;margin-top:12px">
+      <div class="status"><div class="h" style="font-weight:500"><span style="color:var(--gold)">${I.clock}</span> Vérification en cours<img src="logo.png" alt="" style="height:24px;margin-left:auto"></div></div>
+      <button class="status ok" style="text-align:left;cursor:pointer;color:inherit" data-go="#/paiement"><span class="h">${I.shield} Identité validée <span class="r">ACTIF</span></span><span style="font-size:15px">Appuyer ici pour passer au paiement</span></button>
+      ${S.identity.doc && S.identity.selfie ? '' : `<div class="status bad"><div class="h">${I.alert} Documents à corriger</div><p style="font-size:15px">Motif : document flou ou hors cadre.</p><button class="ghost" data-go="#/identite">Renvoyer mes documents</button></div>`}
+    </div>`); },
+
+  // J-09d Paiement Premium
+  'paiement': () => shell(`
+    <div class="bar"><span class="okpill">${I.shield} Identité validée</span><span class="pill" style="min-height:40px">ÉTAPE 3/3</span></div>
+    <div style="height:16vh"></div>
+    <h1 class="title">Paiement Premium</h1>
+    <p class="sub">Active ton badge Vérifié avec Wave ou Orange Money.</p>
+    <div class="card amount" style="margin-top:22px"><span>Montant Premium</span><b>1 000 FCFA</b></div>
+    <p class="label">Moyen de paiement</p>
+    ${payopts()}
+    <div class="spacer" style="min-height:40px"></div>
+    <button class="cta" id="payPremium">Payer 1 000 FCFA</button>`),
+
+  // J-10b Paiement non effectué
+  'brouillon': () => shell(`
+    <div class="bar"><span></span><span class="goldpill">Brouillon enregistré</span></div>
+    <div style="height:20vh"></div>
+    <h1 class="title">Paiement non effectué</h1>
+    <p class="sub">Rassure-toi, ton dossier est conservé en brouillon enregistré.</p>
+    <div class="status ok" style="margin-top:22px"><div class="h">${I.shield} Ton identité reste validée</div></div>
+    <div class="card" style="margin-top:12px;padding:4px 16px"><div class="kv"><span>Rendez-vous</span><b>12/12/2026</b></div><div class="kv"><span>Montant</span><b>2 500 FCFA</b></div></div>
+    <div class="spacer" style="min-height:40px"></div>
+    <button class="ghost" data-go="#/passeport">Retour au passeport</button>
+    <button class="cta" style="margin-top:12px" data-sheet="rdv">Reprendre le paiement</button>`),
+
+  // J-14 Confirmation Wave/OM et rendez-vous
+  'confirmation': () => shell(`
+    <div class="bar"><span></span><span class="okpill">${I.check} Confirmé</span></div>
+    <div style="height:14vh"></div>
+    <h1 class="title">Rendez-vous confirmé</h1>
+    <p class="sub">Ton paiement est validé et ta place sur le terrain est réservée.</p>
+    <div class="card" style="margin-top:20px"><div class="traj-head"><h3>Étape franchie</h3><span class="count">3 / 5</span></div>${trajectory(2, 2)}</div>
+    <div class="card" style="margin-top:12px;padding:4px 16px">
+      <div class="kv"><span>Date</span><b>12/12/2026 • 16:00</b></div><div class="kv"><span>Moyen</span><b>${D.pay==='om'?'Orange Money':'Wave'}</b></div>
+      <div class="kv"><span>Montant</span><b>2 500 FCFA</b></div><div class="kv"><span>Référence</span><b>RDV-DKR-${esc((S.player?.id||'0194').slice(-4))}</b></div></div>
+    <div class="spacer" style="min-height:40px"></div>
+    <button class="cta" data-go="#/passeport">Retour au passeport</button>`),
+
+  // J-11 / J-11b / J-11c Consentement parental
+  'accord': () => consentStep(1),
+  'accord-piece': () => consentStep(2),
+  'accord-selfie': () => consentStep(3),
+
+  // J-12 Tableau de bord parent
+  'parent': () => { const p = S.player || {}; const on = S.parent.level > 0 && !S.parent.paused; return shell(`
+    <div class="bar"><span class="eyebrow">Espace parent</span>${wolof()}</div>
+    <div style="height:12vh"></div>
+    <h1 class="title">Suivi de ${esc(p.prenom ? p.prenom + ' ' + p.nom : 'ton enfant')}</h1>
+    <p class="sub">${age(p.naissance) ?? '?'} ans • Poste ${esc((p.poste||'').startsWith('Attaquant')?'AG':p.poste||'')} • Mis à jour le <b>${new Date().toLocaleDateString('fr-FR')}</b></p>
+    <div class="status ${on?'ok':''}" style="margin-top:18px"><div class="h" style="color:${on?'var(--green)':'var(--muted)'}">Accord parental (P${S.parent.level||0}) <span class="r">${on?'Actif':'Suspendu'}</span></div><p style="font-size:15px;line-height:1.5;color:var(--muted)">Les recruteurs ne voient que des vidéos de dos sans visage et le niveau. Aucune prise de contact directe possible.</p></div>
+    <div class="card" style="margin-top:12px;padding:8px 16px 4px"><h3 style="margin:8px 0 4px">Garde-fous actifs</h3><div class="kv"><span>Masquage du visage</span><b style="color:var(--green)">Verrouillé</b></div><div class="kv"><span>Alertes WhatsApp parent</span><b style="color:var(--green)">Activées</b></div></div>
+    <div class="spacer" style="min-height:40px"></div>
+    <button class="ghost" id="pause">${S.parent.paused ? 'Réactiver la visibilité' : 'Suspendre la visibilité'}</button>
+    <button class="cta" style="margin-top:12px" data-go="#/passeport">Consulter le passeport du joueur</button>`); },
+
+  // J-13 Convocations du joueur
+  'messages': () => shell(`
+    <div class="bar"><span class="eyebrow">Convocations</span>${wolof()}</div>
+    <div style="height:8vh"></div>
+    <h1 class="title">Tes convocations</h1>
+    <p class="sub">Détections officielles et séances de certification terrain.</p>
+    ${minor() ? `<div class="alert" style="margin-top:18px">${I.shield}<span><b>Garde-fou consentement actif</b><br><span style="color:var(--muted)">Mineur : toute convocation nécessite la validation du parent ou tuteur légal avant déplacement.</span></span></div>` : ''}
+    <div class="card" style="margin-top:14px">
+      <div class="spread" style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><h3>Session détection terrain</h3>${minor() && S.parent.level<1 ? '<span class="goldpill">En attente<br>parent</span>' : '<span class="okpill">Validée</span>'}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:14px;font-size:14px;color:var(--muted)"><span>Date</span><span>Académie / Terrain</span><b style="color:var(--text);font-weight:500">12/12/2026</b><b style="color:var(--text);font-weight:500">—</b></div>
+      ${minor() ? '<button class="ghost" style="margin-top:14px" data-go="#/accord">Vérifier l’accord parental</button>' : ''}
+      <button class="cta" style="margin-top:12px" id="presence" ${minor() && S.parent.level<1 ? 'disabled' : ''}>Confirmer ma présence</button>
+    </div>
+    <div class="spacer"></div>${tabbar('messages')}`),
+
+  // J-16 Détail du niveau
+  'certif': () => {
+    if (!S.evaluation) return redirect(S.premium !== 'none' ? '#/suivi' : '#/identite');
+    const sc = S.evaluation.scores || [4,5,4,4]; const note = Math.round(S.evaluation.moyenne * 20 - 3);
+    const names = ['Technique & contrôle','Vitesse & explosivité','Endurance terrain','Régularité vidéo'];
+    return shell(`
+    <div class="bar"><span class="eyebrow" style="color:var(--text)">Niveau</span>${wolof()}</div>
+    <div class="bigring" style="width:200px;height:200px">${ring(200, note/100, '')}<div class="center" style="position:relative"><div style="font-family:Sora;font-weight:800;font-size:72px;line-height:1">${note}</div><div style="color:var(--volt);font-size:14px;margin-top:6px">★★★ ${note>=80?'Élite':'Confirmé'}<br>· certifié</div></div></div>
+    <h2 class="center" style="font-size:22px;margin-top:20px">Détail des 4 critères</h2>
+    <div class="card" style="margin-top:14px">${names.map((n,i)=>`<div class="crit ${i===2?'o':i===3?'n':''}"><span>${n}</span><span style="font-family:Sora">${sc[i]} / 5</span></div>`).join('')}</div>
+    <button class="cta" style="margin-top:16px" data-toast="Fiche certifiée : disponible côté recruteur.">Voir ma fiche certifiée</button>
+    <div class="spacer"></div>${tabbar('certif')}`);
+  },
+
+  // J-17 Vitrine des talents certifiés
+  'vitrine': () => `<section class="vitrine enter"><img class="ph" src="bg-sprint.jpg" alt="Joueur certifié en action"><div class="grad"></div>
+    <div class="filters"><button class="pill on">Certifiés</button><button class="pill">Mon poste</button><button class="pill">Près de moi</button><button class="pill v" style="margin-left:auto;width:44px;padding:0" data-wolof aria-label="Écouter en wolof">${I.sound}</button></div>
+    <div class="side"><button class="pub" aria-label="Publier" data-sheet="video">${I.plus}</button><span>Publier</span><button class="lv">82</button><span>Niveau</span><button aria-label="J’aime" id="like">${I.heart}</button><span id="likes">128</span><button aria-label="Partager" id="shareBtn">${I.share}</button><span>Partager</span></div>
+    <div class="info"><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip-el">★★★★★ ÉLITE</span><span class="chip-el">${I.verified.replace('width="22" height="22"','width="14" height="14"')} Certifié</span></div><h2>IBRAHIMA SARR</h2><p style="font-size:14px;color:#E6EAF0">MIL • 18 ANS • DAKAR</p><p style="font-size:14px;color:#E6EAF0">Contrôle orienté & relance • <b>00:32</b></p></div>
+    ${S.player ? tabbar('vitrine') : `<div class="tabbar" style="display:block"><button class="cta" data-go="#/inscription">Créer mon passeport gratuit</button></div>`}</section>`,
 
   'reglages': () => shell(`
     <div class="bar">${backBtn('#/passeport')}</div>
@@ -288,6 +403,45 @@ const V = {
     <button class="ghost" id="reset" style="margin-top:16px">Effacer les données de démo</button>
   `)
 };
+
+const payopts = () => `<div class="pay"><button class="payopt ${D.pay==='wave'?'on':''}" data-pay="wave"><i style="background:#1DC8F2">W</i>Wave</button><button class="payopt ${D.pay==='om'?'on':''}" data-pay="om"><i style="background:#FF7900">OM</i>Orange Money</button></div>`;
+function consentStep(n){
+  const data = [null,
+    { lab:'Code de vérification', t:'Accord du parent ou tuteur', d:'Aucune information ni vidéo de votre enfant n’est visible sans votre accord. Trois étapes courtes, moins de 2 minutes.', h:'Garde-fous garantis', b:['Aucun visage identifiable : vidéos tournées de dos ou de loin.','Contact direct avec le jeune joueur bloqué : tout passe par vous.','Révocation possible à tout moment en un geste.'], k:'Tuteur légal', v:'+221 77 310 44 12', cta:'Recevoir mon code' },
+    { lab:'Pièce d’identité', t:'Votre pièce d’identité', d:'Votre nom sera comparé à celui inscrit sur l’extrait de naissance de votre enfant.', h:'Ce que nous vérifions', b:['Le nom concorde avec l’extrait de naissance du joueur.','Le numéro n’est pas celui du joueur ni de son téléphone.','La photo est nette et la pièce est valide.'], k:'Document', v:'CNI ou passeport', cta:'Photographier ma pièce', file:'environment' },
+    { lab:'Selfie en direct', t:'Un selfie pour confirmer', d:'Tournez lentement la tête. Le selfie est comparé à votre pièce, puis supprimé.', h:'Après validation', b:['Profil visible par les recruteurs vérifiés, sans coordonnées.','Certification confirmée en présence de l’agent terrain (niveau 3).','Vous pouvez retirer votre accord à tout moment.'], k:'Niveau d’accord', v:'Vérifié · 2 sur 3', cta:'Valider mon accord', file:'user' }][n];
+  const backs = [null, '#/passeport', '#/accord', '#/accord-piece'];
+  return shell(`
+    ${prog(3, n)}
+    <div class="bar">${backBtn(backs[n])}${wolof()}</div>
+    <div style="height:8vh"></div>
+    <p class="eyebrow" style="text-transform:none;letter-spacing:.02em">${I.shield.replace('width="24" height="24"','width="16" height="16"')} Étape ${n} sur 3 · ${data.lab}</p>
+    <h1 class="title" style="margin-top:8px">${data.t}</h1>
+    <p class="sub">${data.d}</p>
+    <div class="card" style="margin-top:18px;display:flex;flex-direction:column;gap:14px"><h3>${data.h}</h3>${data.b.map(x=>`<div class="bullet">${I.check}<span>${x}</span></div>`).join('')}</div>
+    <div class="card amount" style="margin-top:12px"><span style="color:var(--muted)">${data.k}</span><b style="font-family:inherit;font-size:16px;color:var(--text)">${n===1 && S.parent.phone ? '+221 ' + fmtPhone(S.parent.phone) : data.v}</b></div>
+    ${n===1 ? `<p class="sub" style="font-size:13px;margin-top:10px">Démo : le code envoyé au parent est validé automatiquement.</p>` : ''}
+    <div class="spacer" style="min-height:30px"></div>
+    ${data.file ? `<label class="cta">${data.cta}<input type="file" accept="image/*" capture="${data.file}" hidden id="cfile"></label>` : `<button class="cta" id="cnext">${data.cta}</button>`}`);
+}
+function sheetHtml(){
+  if (D.sheet === 'video') return `<div class="overlay" data-close><div class="sheet" role="dialog" aria-label="Ajouter une vidéo"><div class="grab"></div>
+    <div class="spread" style="display:flex;justify-content:space-between;align-items:center"><h2>Ajouter une vidéo</h2>${wolof()}</div>
+    <div class="card" style="margin-top:16px;display:flex;flex-direction:column;gap:8px"><div class="bullet">${I.check}<b>Plan large, de dos ou de profil</b></div><p class="sub" style="margin:0 0 0 30px">Durée 30 à 60 s • Vidéos illimitées, compressées en 720p pour économiser ta data.</p></div>
+    <label class="ghost" style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px">${I.image} Choisir depuis la galerie<input type="file" accept="video/*" hidden id="addVideoG"></label>
+    <button class="cta" style="margin-top:12px" data-go="#/tutoriel">${I.video} Filmer mon exercice</button></div></div>`;
+  if (D.sheet === 'palier') return `<div class="overlay" data-close><div class="sheet" role="dialog" aria-label="Choisis ton palier"><div class="grab"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center"><h2>Choisis ton palier</h2><button class="pill v" data-wolof>${I.sound} Wolof</button></div>
+    <button class="tier prem" data-go="#/identite"><div style="display:flex;justify-content:space-between;align-items:center"><h3>PREMIUM · 1 000 FCFA</h3><span class="tg">${I.shield.replace('width="24" height="24"','width="14" height="14"')} Vérifié</span></div><p>Vérification officielle de ton identité par AXESEN.</p><div class="stp"><span>1 Identité</span><span>2 Vérification</span><span>3 Paiement</span></div></button>
+    <button class="tier cert" data-sheet="rdv"><div style="display:flex;justify-content:space-between;align-items:center"><h3>CERTIFIÉ · 2 500 FCFA</h3><span class="tg">${I.verified.replace('width="22" height="22"','width="14" height="14"')} Certifié</span></div><p><b>Certifié par un agent AXESEN</b></p><p style="margin-top:2px">Paiement + visite d’un agent terrain : 4 séquences filmées, niveau valable 12 mois.</p></button></div></div>`;
+  if (D.sheet === 'rdv') return `<div class="overlay" data-close><div class="sheet" role="dialog" aria-label="Rendez-vous terrain"><div class="grab"></div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><h2 style="font-size:21px">RDV terrain & paiement de la certification</h2><span class="okpill" style="background:none">CERTIFIÉ</span></div>
+    <div class="card" style="margin-top:14px;padding:4px 16px"><div class="kv"><span>Date du RDV</span><b>12/12/2026 • 16:00</b></div><div class="kv"><span>Lieu du RDV</span><b>Dakar — Terrain —</b></div><div class="kv"><span>Montant certification</span><b>2 500 FCFA</b></div></div>
+    <p class="label">Moyen de paiement</p>${payopts()}
+    <button class="ghost" style="margin-top:16px" id="draft">Enregistrer en brouillon</button>
+    <button class="cta" style="margin-top:12px" id="payRdv">Payer et confirmer</button></div></div>`;
+  return '';
+}
 function soon(t, tab){
   return shell(`<div class="bar">${logo()}${wolof()}</div><h1 class="title" style="margin-top:24px">${t}</h1><p class="sub">Cet écran arrive avec le prochain lot de maquettes.</p><div class="spacer"></div>${S.player ? tabbar(tab) : `<button class="cta" data-go="#/">Retour à l’accueil</button>`}`);
 }
@@ -300,9 +454,9 @@ function render(){
   document.body.classList.toggle('sun', !!S.settings.sun);
   const r = location.hash.replace(/^#\/?/, '');
   let html = (V[r] || V[''])();
-  if (r === last) html = html.replace('screen enter', 'screen'); else window.scrollTo(0,0);
+  if (r === last) html = html.replace(/(screen|tuto|vitrine) enter/, '$1'); else { window.scrollTo(0,0); D.sheet = null; }
   last = r;
-  $('#app').innerHTML = html;
+  $('#app').innerHTML = html + sheetHtml();
   bind(r);
 }
 
@@ -323,6 +477,27 @@ function bind(r){
   const pad = $('[data-pad]');
   if (pad) pad.querySelectorAll('[data-k]').forEach(b => b.onclick = () => onKey(pad.dataset.pad, b.dataset.k));
   const next = $('#next');
+
+  $$('[data-sheet]').forEach(b => b.onclick = e => { e.stopPropagation(); D.sheet = b.dataset.sheet; render(); });
+  $$('[data-close]').forEach(o => o.onclick = e => { if (e.target === o) { D.sheet = null; render(); } });
+  $$('[data-pay]').forEach(b => b.onclick = () => { D.pay = b.dataset.pay; render(); });
+  const addVid = file => {
+    if (!file) return; if (!S.player) return toast('Crée d’abord ton passeport.');
+    const url = URL.createObjectURL(file), v = document.createElement('video'); v.preload = 'metadata'; v.src = url;
+    const add = d => { S.videos.push({ dur: '00:' + String(Math.min(Math.max(d,1),59)).padStart(2,'0'), url }); D.sheet = null; save(); go('#/passeport'); render(); if (d && (d < 30 || d > 60)) toast('Conseil : une vidéo de 30 à 60 s.'); };
+    v.onloadedmetadata = () => add(Math.round(v.duration || 30)); v.onerror = () => add(30);
+  };
+  ['addVideo','addVideoG'].forEach(id => { const el = $('#'+id); if (el) el.onchange = () => addVid(el.files[0]); });
+  const dr = $('#draft'); if (dr) dr.onclick = () => { S.rdv = 'draft'; D.sheet = null; save(); go('#/brouillon'); };
+  const pr = $('#payRdv'); if (pr) pr.onclick = () => { if (minor() && S.parent.level < 1) { D.sheet = null; render(); return toast('Accord parental requis avant le paiement.'); } S.rdv = 'paid'; D.sheet = null; save(); go('#/confirmation'); };
+  if (r === 'paiement') $('#payPremium').onclick = () => { S.premium = 'paid'; save(); toast('Paiement validé : badge Vérifié activé.'); go('#/passeport'); };
+  if (r.startsWith('accord')) {
+    const nx = $('#cnext'); if (nx) nx.onclick = () => { toast('Code validé : accord déclaré (1 sur 3).'); S.parent.level = Math.max(S.parent.level, 1); save(); go('#/accord-piece'); };
+    const cf = $('#cfile'); if (cf) cf.onchange = () => { if (!cf.files[0]) return; if (r === 'accord-piece') { toast('Pièce reçue.'); go('#/accord-selfie'); } else { S.parent.level = Math.max(S.parent.level, 2); save(); toast('Accord vérifié (2 sur 3).'); go('#/parent'); } };
+  }
+  if (r === 'parent') $('#pause').onclick = () => { S.parent.paused = !S.parent.paused; save(); render(); toast(S.parent.paused ? 'Visibilité suspendue.' : 'Visibilité réactivée.'); };
+  if (r === 'messages') { const p = $('#presence'); if (p) p.onclick = () => toast('Présence confirmée. Rappel envoyé la veille.'); }
+  if (r === 'vitrine') { let liked = false; $('#like').onclick = () => { liked = !liked; $('#likes').textContent = liked ? 129 : 128; $('#like').style.color = liked ? 'var(--red)' : ''; }; $('#shareBtn').onclick = () => navigator.share ? navigator.share({ title: 'AXESEN Sports', url: location.href }).catch(()=>{}) : toast('Lien copié.'); }
 
   if (r === 'inscription') next.onclick = () => { if (!/^7\d{8}$/.test(D.phone)) return toast('Numéro sénégalais à 9 chiffres, commençant par 7.'); D.otp = ''; go('#/otp'); };
   if (r === 'otp') {
@@ -375,7 +550,7 @@ function bind(r){
     next.onclick = () => {
       if (minor() && S.parent.level < 1) return toast('Il faut d’abord l’accord de ton parent ou tuteur.');
       if (!S.identity.doc || !S.identity.selfie) return toast('Ajoute la photo du document et ton selfie.');
-      S.identity.sent = true; save(); render(); toast('Envoyé : vérification sous 48 h.');
+      S.identity.sent = true; S.premium = 'pending'; save(); go('#/suivi');
     };
   }
   if (r === 'reglages') {
