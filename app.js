@@ -58,13 +58,13 @@ const I = {
 };
 
 // ---------- Blocs communs ----------
-const logo = () => `<img class="logo" src="icons/${S.settings.sun ? 'logo-light' : 'logo'}.png" alt="AXESEN Sports">`;
+const logo = () => `<img class="logo" src="${S.settings.sun ? 'logo-light' : 'logo'}.png" alt="AXESEN Sports">`;
 const wolof = () => `<button class="pill v" data-wolof>${I.sound} Écouter en wolof</button>`;
 const backBtn = h => `<button class="back" aria-label="Retour" data-go="${h}">${I.back}</button>`;
 const prog = (n, on) => `<div class="progress" style="grid-template-columns:repeat(${n},1fr)" aria-label="Étape ${on} sur ${n}">${Array.from({length:n},(_,i)=>`<i class="${i<on?'on':''}"></i>`).join('')}</div>`;
 const offline = () => navigator.onLine ? '' : '<div class="offline">Hors réseau : tes actions partiront au retour du réseau.</div>';
 function shell(inner, bg = 'cone', wash = ''){
-  return `<section class="screen enter"><div class="bgimg" style="background-image:url(icons/bg-${bg}.jpg)"></div><div class="wash ${wash}"></div><div class="content">${offline()}${inner}</div></section>`;
+  return `<section class="screen enter"><div class="bgimg" style="background-image:url(bg-${bg}.jpg)"></div><div class="wash ${wash}"></div><div class="content">${offline()}${inner}</div></section>`;
 }
 const keypad = target => `<div class="keypad" data-pad="${target}">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="key" data-k="${n}">${n}</button>`).join('')}<button class="key blank" tabindex="-1" aria-hidden="true"></button><button class="key" data-k="0">0</button><button class="key del" data-k="del" aria-label="Effacer">${I.del}</button></div>`;
 function boxes(val, masked = false, reveal = -1){
@@ -247,7 +247,7 @@ const V = {
       </div>
       <div class="sec-head"><h2>Mes vidéos (${S.videos.length})</h2><span>Plan large • Sans visage</span></div>
       <div class="vids">
-        ${S.videos.map(v => `<div class="vid">${v.url ? `<video src="${v.url}" muted playsinline preload="metadata"></video>` : `<img src="icons/thumb-pitch.jpg" alt="">`}<span>${esc(v.dur)}</span></div>`).join('')}
+        ${S.videos.map(v => `<div class="vid">${v.url ? `<video src="${v.url}" muted playsinline preload="metadata"></video>` : `<img src="thumb-pitch.jpg" alt="">`}<span>${esc(v.dur)}</span></div>`).join('')}
         ${S.videos.length < 3 ? `<label class="vid add">${I.plusc}<span style="background:none;color:inherit;font-size:16px">Ajouter</span><input type="file" accept="video/*" capture="environment" hidden id="addVideo"></label>` : ''}
       </div>
       <button class="cta" style="margin-top:12px" data-go="#/identite">Choisir un palier</button>
