@@ -404,7 +404,7 @@ const V = {
   `)
 };
 
-const payopts = () => `<div class="pay"><button class="payopt ${D.pay==='wave'?'on':''}" data-pay="wave"><i style="background:#1DC8F2">W</i>Wave</button><button class="payopt ${D.pay==='om'?'on':''}" data-pay="om"><i style="background:#FF7900">OM</i>Orange Money</button></div>`;
+const payopts = () => `<div class="pay"><button class="payopt ${D.pay==='wave'?'on':''}" data-pay="wave"><img class="paylogo" src="pay-wave.png" alt="">Wave</button><button class="payopt ${D.pay==='om'?'on':''}" data-pay="om"><img class="paylogo" src="pay-om.png" alt="">Orange Money</button></div>`;
 function consentStep(n){
   const data = [null,
     { lab:'Code de vérification', t:'Accord du parent ou tuteur', d:'Aucune information ni vidéo de votre enfant n’est visible sans votre accord. Trois étapes courtes, moins de 2 minutes.', h:'Garde-fous garantis', b:['Aucun visage identifiable : vidéos tournées de dos ou de loin.','Contact direct avec le jeune joueur bloqué : tout passe par vous.','Révocation possible à tout moment en un geste.'], k:'Tuteur légal', v:'+221 77 310 44 12', cta:'Recevoir mon code' },

@@ -105,3 +105,4 @@ body.light .queue{background:#fff}
 .infile{border-radius:999px;padding:5px 10px;font-size:13px;font-weight:700;border:1px solid var(--gold);color:var(--gold);white-space:nowrap}
 .sent{border-color:var(--green);color:var(--green)}
 .cam .back,.cam .pill,body.light .cam .back,body.light .cam .pill{background:rgba(21,28,43,.85)!important;color:#fff;border-color:#2A3347}
+html:has(body.light){background:#F7F8FA}

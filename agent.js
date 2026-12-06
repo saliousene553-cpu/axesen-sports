@@ -186,20 +186,20 @@ function evalScreen(start){
   const curIdx = [start, start+1].find(i => !D.scores[i]);
   const doneCount = D.scores.filter(Boolean).length;
   return shell(`
-    <div class="bar">${back(start ? '#/eval12' : '#/missions')}<span style="font-weight:700">${esc(p.nom)} • ${esc(p.poste)}</span></div>
+    <div class="bar">${back(start ? '#/video34' : '#/video12')}<span style="font-weight:700">${esc(p.nom)} • ${esc(p.poste)}</span></div>
     <div class="segs">${[0,1,2,3].map(i=>`<i class="${D.scores[i]?'on':''}"></i>`).join('')}</div>
     <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:10px"><div><p class="eyebrow" style="color:var(--text)">Évaluation • ≤ 30 s <span id="tm" style="color:var(--volt);margin-left:6px"></span></p><h1 class="caps" style="font-size:28px;margin-top:4px">Critères ${start+1} et ${start+2}</h1></div><span class="big2" style="font-size:44px;color:var(--green)">${Math.max(doneCount,start+1)}/4</span></div>
     <div style="display:flex;flex-direction:column;gap:12px;margin-top:22px">
       ${[start,start+1].map(i=>`<section class="critcard ${i===curIdx?'cur':''}"><div class="ch">${names[i]}<span>${D.scores[i]||'–'} / 5</span></div><div class="scale" role="radiogroup" aria-label="${names[i]}">${[1,2,3,4,5].map(n=>`<button role="radio" aria-checked="${D.scores[i]===n}" class="${D.scores[i]===n?'sel':''}" data-s="${i}:${n}">${n}</button>`).join('')}</div></section>`).join('')}
     </div>
     <div class="spacer" style="min-height:24px"></div>
-    <button class="cta" id="film" ${D.scores[start]&&D.scores[start+1]?'':'disabled'}>${I.video} Filmer l’exercice (30–60 s)</button>`);
+    <button class="cta" id="film" ${D.scores[start]&&D.scores[start+1]?'':'disabled'}>${start ? I.upload + ' Vérifier les 2 vidéos' : I.video + ' Filmer critères 3 & 4 (30–60 s)'}</button>`);
 }
 function camScreen(k){
   const t = [['1/2','Technique &<br>vitesse','1 et 2','FILMER CRITÈRES 1 & 2'],['2/2','Endurance &<br>régularité','3 et 4','FILMER CRITÈRES 3 & 4']][k];
   return `<section class="cam enter"><img src="bg-sprint.jpg" alt=""><div class="dim"></div>
-    <div class="hud">${back(k ? '#/eval34' : '#/eval12')}<span class="rectime"><small>REC</small>00:15</span><span class="pill" style="min-height:40px;padding:0 12px">720p</span></div>
-    <div class="info"><p class="eyebrow">${t[0]} • Captation vidéo</p><h2>${t[1]}</h2><p style="font-size:15px;line-height:1.45;color:#D9DEE6">Preuve vidéo des critères ${t[2]}. Plan large de dos, aucun visage.</p></div>
+    <div class="hud">${back(k ? '#/eval12' : '#/missions')}<span class="rectime"><small>REC</small>00:15</span><span class="pill" style="min-height:40px;padding:0 12px">720p</span></div>
+    <div class="info"><p class="eyebrow">${t[0]} • Captation vidéo</p><h2>${t[1]}</h2><p style="font-size:15px;line-height:1.45;color:#D9DEE6">Filme d’abord l’exercice, tu noteras juste après en revoyant la séquence. Plan large de dos, aucun visage.</p></div>
     <div class="tools"><span>${I.grid}</span><span>${I.ball}</span></div>
     <div class="shoot"><label class="btnrec" aria-label="${t[3]}"><input type="file" accept="video/*" capture="environment" hidden id="rec"></label>${t[3]}<button class="textlink" style="color:#fff;padding:0;font-size:13px" id="skip">Passer (démo sans caméra)</button></div></section>`;
 }
@@ -207,7 +207,7 @@ function camScreen(k){
 let last = null, tId;
 function render(){
   clearInterval(tId);
-  document.body.classList.toggle('light', !S.dark);
+  document.body.classList.toggle('light', !S.dark); document.documentElement.style.background = S.dark ? '#0C1218' : '#F7F8FA';
   document.querySelector('meta[name=theme-color]').content = S.dark ? '#0C1218' : '#F7F8FA';
   let r = location.hash.replace(/^#\/?/, '');
   if (!S.logged && r) { go('#/'); return; }
@@ -251,16 +251,16 @@ function bind(r){
       try { const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); const v = document.createElement('video'); v.srcObject = st; v.playsInline = true; v.muted = true; v.play(); $('#qr').prepend(v); toast('Lecture QR : à brancher au serveur. Utilise la saisie manuelle.'); setTimeout(() => st.getTracks().forEach(t => t.stop()), 6000); } catch(e){ toast('Accès caméra refusé.'); }
     };
   }
-  if (r === 'identite') $('#openFiche').onclick = () => { D.t0 = 0; go(cur().mineur ? '#/accord' : '#/eval12'); };
-  if (r === 'accord') { const po = $('#parentOk'); if (po) po.onclick = () => { D.parentOk = true; render(); }; $('#double').onclick = () => go('#/eval12'); }
+  if (r === 'identite') $('#openFiche').onclick = () => { D.t0 = 0; go(cur().mineur ? '#/accord' : '#/video12'); };
+  if (r === 'accord') { const po = $('#parentOk'); if (po) po.onclick = () => { D.parentOk = true; render(); }; $('#double').onclick = () => go('#/video12'); }
   if (r === 'eval12' || r === 'eval34') {
     if (!D.t0) D.t0 = Date.now();
     const tm = $('#tm'); const tick = () => { const s = Math.round((Date.now()-D.t0)/1000); tm.textContent = s + ' s'; tm.style.color = s > 30 ? 'var(--red)' : ''; }; tick(); tId = setInterval(tick, 1000);
     $$('[data-s]').forEach(b => b.onclick = () => { const [i,n] = b.dataset.s.split(':').map(Number); D.scores[i] = n; if (navigator.vibrate) navigator.vibrate(10); render(); });
-    $('#film').onclick = () => go(r === 'eval12' ? '#/video12' : '#/video34');
+    $('#film').onclick = () => go(r === 'eval12' ? '#/video34' : '#/videos');
   }
   if (r === 'video12' || r === 'video34') {
-    const k = r === 'video12' ? 0 : 1, nextR = k ? '#/videos' : '#/eval34';
+    const k = r === 'video12' ? 0 : 1, nextR = k ? '#/eval34' : '#/eval12';
     const done = d => { D.vids[k] = true; D.durs = D.durs || []; D.durs[k] = String(Math.min(Math.max(d||15,1),59)).padStart(2,'0'); toast('Séquence ' + (k+1) + '/2 enregistrée (720p).'); go(nextR); };
     const rec = $('#rec'); rec.onchange = () => { const f = rec.files[0]; if (!f) return; const v = document.createElement('video'); v.preload = 'metadata'; v.src = URL.createObjectURL(f); v.onloadedmetadata = () => done(Math.round(v.duration)); v.onerror = () => done(15); };
     $('#skip').onclick = () => done(15);

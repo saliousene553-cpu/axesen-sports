@@ -1,7 +1,7 @@
 // Service worker AXESEN : mise en cache pour le mode faible donnée.
-const CACHE = 'axesen-v6';
+const CACHE = 'axesen-v8';
 const CORE = ['./', './index.html', './styles.css', './app.js','./agent.html','./agent.css','./agent.js','./agent-manifest.json','./agent-192.png','./agent-512.png', './manifest.json',
-  './icon-192.png', './icon-512.png', './logo.png', './logo-light.png', './bg-portrait.jpg', './bg-cone.jpg', './bg-sprint.jpg', './thumb-pitch.jpg'];
+  './icon-192.png', './icon-512.png', './logo.png', './logo-light.png', './bg-portrait.jpg', './bg-cone.jpg', './bg-sprint.jpg', './thumb-pitch.jpg','./pay-wave.png','./pay-om.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
