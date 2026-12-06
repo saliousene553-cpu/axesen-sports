@@ -1,0 +1,27 @@
+{
+  "id": "axesen-agent",
+  "name": "AXESEN Agent",
+  "short_name": "AXESEN Agent",
+  "description": "L’application des agents terrain AXESEN Sports : scanner, évaluer, filmer.",
+  "start_url": "./agent.html",
+  "scope": "./agent.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F7F8FA",
+  "theme_color": "#F7F8FA",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "agent-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "agent-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
