@@ -112,14 +112,14 @@ const V = {
     <h1 class="hero-title">Découvre ton potentiel et fais-toi repérer par les académies</h1>
     <div style="display:flex;flex-direction:column;gap:14px;align-items:flex-start;margin-top:22px">
       <button class="pill outline" data-toast="Tutoriel vidéo de 15 s : à venir.">${I.playc} Tutoriel vidéo (15s)</button>
-      <button class="pill outline" data-go="#/inscription">${I.userplus} Créer mon passeport gratuit</button>
+      <button class="pill outline" data-go="#/vitrine">${I.playsq} Découvrir la vitrine des talents</button>
     </div>
-    <div class="card" style="margin-top:22px">
+    <div class="card" style="margin-top:22px;cursor:pointer" data-go="#/inscription" role="link" aria-label="Commencer ma trajectoire : créer mon passeport">
       <div class="traj-head"><h3>Ta Trajectoire AXESEN</h3><span class="count">5 ÉTAPES</span></div>
       ${trajectory(0, 0)}
     </div>
     <div class="spacer" style="min-height:40px"></div>
-    <button class="cta" data-go="#/vitrine">${I.playsq} Découvrir la vitrine des talents</button>
+    <button class="cta" data-go="#/inscription">${I.userplus} Créer mon passeport gratuit</button>
     <button class="textlink" data-go="#/connexion">J’ai déjà mon passeport — Connexion PIN</button>
   `, 'portrait', 'blue'),
 
@@ -134,7 +134,8 @@ const V = {
       <button class="pill ${D.channel==='whatsapp'?'on':''}" role="radio" aria-checked="${D.channel==='whatsapp'}" data-ch="whatsapp">${I.wa} WhatsApp</button>
       <button class="pill ${D.channel==='sms'?'on':''}" role="radio" aria-checked="${D.channel==='sms'}" data-ch="sms">${I.sms} SMS</button>
     </div>
-    <div class="phone"><span class="cc">+221</span><span class="num" data-ph="77 000 00 00">${fmtPhone(D.phone)}</span></div>
+    <div class="phone"><span class="cc">+221</span><span class="num ${D.phone?'':'caret'}" data-ph="77 123 45 67">${fmtPhone(D.phone)}</span></div>
+    <p class="sub" style="margin-top:8px;font-size:14px;color:var(--volt)">Tape ton propre numéro avec le clavier ci-dessous.</p>
     <div class="spacer" style="min-height:28px"></div>
     <button class="cta" id="next" ${D.phone.length===9?'':'disabled'}>Recevoir mon code</button>
     ${keypad('phone')}
@@ -149,7 +150,7 @@ const V = {
     <p class="sub">Envoyé par ${D.channel==='sms'?'SMS':'WhatsApp'} au <b>+221 ${fmtPhone(D.phone)}</b></p>
     ${boxes(D.otp)}
     <div class="row-between"><span class="timer" id="timer">00:45</span><button class="pill" id="resend">${I.sms} Renvoyer par SMS</button></div>
-    <p class="sub" style="margin-top:10px;font-size:13px">Démo : le code est <b>${DEMO_OTP}</b>.</p>
+    <div class="okpill" style="margin-top:12px;align-self:flex-start">Code de démonstration reçu : <b>&nbsp;${DEMO_OTP}</b></div>
     <div class="spacer" style="min-height:20px"></div>
     <button class="cta" id="next" ${D.otp.length===4?'':'disabled'}>Vérifier le code</button>
     ${keypad('otp')}
@@ -467,6 +468,7 @@ function onKey(target, k){
   D[target] = v;
   if (navigator.vibrate) navigator.vibrate(8);
   render();
+  if (target === 'otp' && v.length === 4) setTimeout(() => { const n = document.querySelector('#next'); if (n && location.hash.includes('otp')) n.click(); }, 350);
 }
 
 function bind(r){
