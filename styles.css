@@ -40,7 +40,7 @@ body.sun .pill.v svg{color:var(--green)}
 .pill.outline{background:transparent;border-color:rgba(255,255,255,.35)}
 body.sun .pill.outline{border-color:var(--line)}
 .pill.on{border:1.5px solid var(--volt)}
-.pill.gold{border-color:var(--gold);color:var(--gold);min-height:40px;padding:0 18px}
+.pill.gold{border-color:var(--gold);color:var(--gold);min-height:44px;padding:0 18px}
 .pill.gold svg{color:var(--gold)}
 .progress{display:grid;gap:6px;margin-bottom:12px}
 .progress i{height:4px;border-radius:4px;background:var(--line)}
@@ -219,7 +219,7 @@ body.sun .amount b{color:var(--green)}
 .vitrine img.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .vitrine .grad{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 55%,rgba(0,0,0,.85) 88%)}
 .vitrine .filters{position:absolute;top:calc(16px + env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:6px;align-items:center;z-index:2}
-.vitrine .filters .pill{min-height:40px;padding:0 14px;font-size:14px;background:rgba(21,28,43,.85)}
+.vitrine .filters .pill{min-height:44px;padding:0 14px;font-size:14px;background:rgba(21,28,43,.85)}
 .vitrine .filters .pill.on{background:var(--green);color:#0A0E14;border-color:var(--green);font-weight:700}
 .vitrine .side{position:absolute;right:12px;bottom:150px;display:flex;flex-direction:column;align-items:center;gap:14px;z-index:2;color:#fff;font-size:13px}
 .vitrine .side button{width:50px;height:50px;border-radius:50%;border:0;background:rgba(21,28,43,.9);color:#fff;display:grid;place-items:center;cursor:pointer}
@@ -243,3 +243,18 @@ body.sun .amount b{color:var(--green)}
 @keyframes blink{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.phone .num.caret:after{animation:none}}
 .phone .num.caret{display:flex;align-items:center}.phone .num.caret:after{order:-1;margin:0 4px 0 0}
+
+/* === Finitions « better-* » (08/12/2026) : typographie, accessibilité, surfaces === */
+html{-webkit-text-size-adjust:100%}
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overscroll-behavior-y:none}
+h1,h2,h3,.title{text-wrap:balance}
+p,.sub,small,li{text-wrap:pretty}
+.time,.big2,.count,.amount,.num,.score,.kv b,.kv strong,td,.paid,.infile,.rectime{font-variant-numeric:tabular-nums}
+.sheet,.modal,.msgsList,.side,.tablewrap{overscroll-behavior:contain}
+.sheet{max-height:92dvh;overflow-y:auto}
+button,a,[role=button],summary,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+svg{flex-shrink:0}
+.vid img,.vid video,.vrow .th{outline:1px solid rgba(255,255,255,.1);outline-offset:-1px}
+body.light .vid img,body.light .vid video,body.light .vrow .th{outline-color:rgba(0,0,0,.1)}
+:focus:not(:focus-visible){outline:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

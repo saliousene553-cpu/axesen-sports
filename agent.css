@@ -1,7 +1,7 @@
 /* AXESEN Agent : surcouche des styles joueur. Mode clair par défaut, Nuit de stade en option. */
 body.light{
   --bg:#F7F8FA; --card:#FFFFFF; --card2:#F1F3F6; --slate:#F1F3F6; --line:#E3E7ED;
-  --text:#0A0E14; --muted:#4A5568; --green:#0B8A43; --gold:#B07A00;
+  --text:#0A0E14; --muted:#4A5568; --green:#0B7A3E; --gold:#8A6400;
 }
 body.light .bgimg,body.light .wash{display:none}
 body.light .screen{background:var(--bg)}
@@ -36,7 +36,7 @@ body.light .mission{background:#fff}
 .mission b{display:block;font-size:16px}
 .mission small{font-size:14px;color:var(--muted)}
 .paid{margin-left:auto;display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 10px;font-size:13px;font-weight:700;background:var(--green);color:#0A0E14;white-space:nowrap}
-body.light .paid{background:#E6F6EC;color:#0B8A43}
+body.light .paid{background:#E6F6EC;color:#0B7A3E}
 .paid.no{background:rgba(255,71,71,.15);color:var(--red)}
 .paid.done{background:var(--volt);color:#0A0E14}
 .hot{background:#0A0E14!important;border:2px solid var(--volt)!important;color:#F5F7FA;border-radius:24px;padding:16px}
